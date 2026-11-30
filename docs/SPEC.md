@@ -52,6 +52,11 @@ Live 12.4's Live API can load samples into Simpler (`SimplerDevice.replace_sampl
 - Remove button: drops only the selected sound (crash-safe, same orphan-buffer approach); selection moves to the neighbour
 - v0.8.1: Clear renamed Clear all
 
+### v0.9
+- Stop button for Preview (note-off now); Advanced toggle on the Global tab (Vel > Vol, Wheel range, Chord window, Seed, Seed Value, Re-roll), closed on every load (hidden parameter, not stored)
+- Preview + Stop top left and Remove bottom right of the waveform box; the drop target is the middle band so buttons never overlap it
+- Device width 720 → 596 px (Volume fader moved in; Sound/Zones tabs tightened)
+
 ### Next candidates
 - MPE slide (CC74) and pressure → e.g. filter / volume per note
 - One-shot mode (ignore note-off, always play the full sample)
@@ -66,7 +71,7 @@ Live 12.4's Live API can load samples into Simpler (`SimplerDevice.replace_sampl
 - **Zones, customisable:** movable borders, maybe a 4th zone, zone-level width (mono for bass), low-cut and level. Hierarchy: global → zone → sound.
 - VST/AU port.
 
-## Architecture (v0.7)
+## Architecture (v0.7, UI changes up to v0.9)
 
 ```
 notes ─► [route note-on / note-off]
@@ -93,7 +98,7 @@ polybuffer~ <pool>  ◄── js multikey_loader.js (drop / dialogs / clear / se
                           ├─► coll (index → gain, semitones), waveform~ (selected sound), Sound-tab UI
                           ├─► zone table coll (128 rows), slot map coll, urn sizes
                           └─► pattr (blob) saves "3 path zone dB st ..." in the Live set
-tabs: live.tab → thispatcher "script show/hide" on the Global / Sound / Zones box groups
+tabs: live.tab + Advanced toggle → js (`tab`, `advanced`) → "view <tab*2+advanced>" → [sel] → thispatcher "script show/hide" on the Global / Sound / Zones / Advanced box groups
 ```
 
 ### Key decisions
@@ -109,6 +114,8 @@ tabs: live.tab → thispatcher "script show/hide" on the Global / Sound / Zones 
 - **Zone logic precomputed in js:** the crossfade curve and empty-zone fallbacks become a 128-row lookup table, so the note path stays a single [coll] lookup plus one random draw.
 - **Write stored data to pattr as a normal value**, never with "set": Live only saves a parameter it sees change. The echo back to js is ignored by comparing with the last stored value. The list starts with a number so Max treats it as a plain list.
 - **Object-box parameter flags** (e.g. [pattr] parameter mode) go in `saved_object_attributes`, not on the box itself; Max ignores the box-level key.
+- **The Advanced row reserves its space.** A Max for Live device can't resize itself while it's open, so the Advanced controls are shown and hidden inside a fixed area (below the envelope dials). The toggle is a hidden parameter (`parameter_invisible` 2), so it is never stored and always starts closed.
+- **No button overlaps the drop target.** The dropfile covers only the middle band of the waveform; Preview, Stop and Remove sit in the strips above and below it. Overlapping a dropfile earlier made buttons unreliable and a drop on a second drop area crashed Live once.
 - **`---` names** make the sample pool unique per device instance, so two multiKeys on two tracks don't share samples.
 
 ## Open questions / risks to verify in Live

@@ -24,7 +24,7 @@ OUT = os.path.normpath(os.path.join(HERE, "..", "device"))
 
 POOL = "---mkpool"          # '---' is replaced by a per-device-instance id in Live
 VOICES = 32
-DEVICE_WIDTH = 720
+DEVICE_WIDTH = 596
 
 
 class Patcher:
@@ -299,11 +299,11 @@ def build_main():
     G = []   # boxes shown on the Global tab
     S = []   # boxes shown on the Sound tab
     Z = []   # boxes shown on the Zones tab
+    A = []   # Advanced controls: Global tab, and only while the Advanced toggle is on
     m.comment("multiKey", pres=[8, 4, 80, 22], fontsize=16.0, fontface=1)
-    m.comment("v0.8.1", pres=[84, 9, 34, 16], fontsize=9.0)
+    m.comment("v0.9", pres=[84, 9, 34, 16], fontsize=9.0)
     G.append(m.comment("ENVELOPE", pres=[256, 24, 120, 14], fontsize=9.0, fontface=1))
     G.append(m.comment("PLAY", pres=[444, 24, 80, 14], fontsize=9.0, fontface=1))
-    G.append(m.comment("RANDOM", pres=[548, 24, 80, 14], fontsize=9.0, fontface=1))
 
     # ---------- MIDI in: raw stream parser ----------
     # [notein]/[xbendin] can report channel 1 for everything in Max for Live, which breaks
@@ -518,7 +518,7 @@ def build_main():
     m.wire(obs, 0, g_play)
 
     # ---------- output ----------
-    gain = m.add("live.gain~", pres=[668, 6, 44, 156], numinlets=2, numoutlets=5,
+    gain = m.add("live.gain~", pres=[544, 6, 44, 156], numinlets=2, numoutlets=5,
                  outlettype=["signal", "signal", "", "float", "list"],
                  parameter_enable=1, varname="Volume", orientation=1,
                  saved_attribute_attributes=live_param("Volume", 0, -70.0, 6.0, 0.0, 4))
@@ -548,8 +548,9 @@ def build_main():
     d_rel = dial("Release", [388, 38, 44, 48], 0, 1.0, 10000.0, 250.0, 2, 3.0)
     d_spr = dial("Spread", [444, 38, 44, 48], 0, 0.0, 100.0, 0.0, 5)
     d_trn = dial("Transpose", [488, 38, 44, 48], 1, -48.0, 48.0, 0.0, 7)
-    d_vel = dial("Vel > Vol", [444, 100, 44, 48], 0, 0.0, 100.0, 70.0, 5)
-    G.extend([d_att, d_dec, d_sus, d_rel, d_spr, d_trn, d_vel])
+    d_vel = dial("Vel > Vol", [256, 112, 44, 48], 0, 0.0, 100.0, 70.0, 5)
+    G.extend([d_att, d_dec, d_sus, d_rel, d_spr, d_trn])
+    A.append(d_vel)
 
     for d, name in ((d_att, "attack"), (d_dec, "decay"), (d_rel, "release")):
         p = m.obj("prepend %s" % name, 1, 1)
@@ -569,25 +570,25 @@ def build_main():
     m.wire(d_trn, 0, semis, 1)
 
     # chord window + seed controls
-    G.append(m.comment("Chord window", pres=[548, 38, 80, 14], fontsize=9.0))
-    n_win = m.add("live.numbox", pres=[548, 52, 60, 15], numinlets=1, numoutlets=2,
+    A.append(m.comment("Chord window", pres=[360, 112, 66, 14], fontsize=9.0))
+    n_win = m.add("live.numbox", pres=[360, 126, 60, 15], numinlets=1, numoutlets=2,
                   outlettype=["", "float"], parameter_enable=1, varname="Chord Window",
                   saved_attribute_attributes=live_param("Chord Window", 0, 0.0, 100.0,
                                                         30.0, 2))
     m.wire(n_win, 0, window, 1)
 
-    t_seed = m.add("live.text", pres=[548, 74, 60, 16], numinlets=1, numoutlets=2,
+    t_seed = m.add("live.text", pres=[430, 112, 52, 16], numinlets=1, numoutlets=2,
                    outlettype=["", ""], parameter_enable=1, varname="Seed", mode=1,
                    text="Seed", texton="Seed",
                    saved_attribute_attributes=live_param("Seed", 2, 0.0, 1.0, 0.0, 9,
                                                          enum=["off", "on"]))
     m.wire(t_seed, 0, g_seed)
-    n_seed = m.add("live.numbox", pres=[548, 94, 60, 16], numinlets=1, numoutlets=2,
+    n_seed = m.add("live.numbox", pres=[486, 112, 46, 16], numinlets=1, numoutlets=2,
                    outlettype=["", "float"], parameter_enable=1, varname="Seed Value",
                    saved_attribute_attributes=live_param("Seed Value", 0, 1.0, 9999.0,
                                                          1.0, 0, steps=9999))
     m.wire(n_seed, 0, hsh, 1)
-    t_reroll = m.add("live.text", pres=[548, 114, 60, 16], numinlets=1, numoutlets=2,
+    t_reroll = m.add("live.text", pres=[430, 132, 52, 16], numinlets=1, numoutlets=2,
                      outlettype=["", ""], parameter_enable=0, mode=0, text="Re-roll")
     rr_route = m.obj("route bang 1", 1, 3)
     rr_rand = m.obj("random 9999", 2, 1, ["int"])
@@ -597,7 +598,7 @@ def build_main():
     m.wire(rr_route, 1, rr_rand)
     m.wire(rr_rand, 0, rr_plus)
     m.wire(rr_plus, 0, n_seed)
-    G.extend([n_win, t_seed, n_seed, t_reroll])
+    A.extend([n_win, t_seed, n_seed, t_reroll])
 
     # ---------- pitch bend / MPE ----------
     # channel 1 = master bend (all notes, normal pitch wheel), channels 2-16 = per-note (MPE)
@@ -625,12 +626,12 @@ def build_main():
     m.wire(nb_pk, 0, nb_p)
     m.wire(nb_p, 0, bendbus)
 
-    G.append(m.comment("Wheel range", pres=[488, 100, 60, 14], fontsize=9.0))
-    n_pbr = m.add("live.numbox", pres=[488, 116, 44, 15], numinlets=1, numoutlets=2,
+    A.append(m.comment("Wheel range", pres=[306, 112, 54, 14], fontsize=9.0))
+    n_pbr = m.add("live.numbox", pres=[306, 126, 44, 15], numinlets=1, numoutlets=2,
                   outlettype=["", "float"], parameter_enable=1, varname="PB Range",
                   saved_attribute_attributes=live_param("PB Range", 1, 0.0, 48.0, 2.0, 7))
     m.wire(n_pbr, 0, master_semis, 1)
-    G.append(n_pbr)
+    A.append(n_pbr)
 
     # ---------- sample pool ----------
     wave = m.add("waveform~", pres=[8, 26, 236, 80], numinlets=5, numoutlets=6,
@@ -639,8 +640,9 @@ def build_main():
                  bgcolor=[0.12, 0.12, 0.12, 1.0],
                  waveformcolor=[0.55, 0.83, 0.93, 1.0],
                  selectioncolor=[0.0, 0.0, 0.0, 0.0])
-    # drop target over the waveform, stopping short of the Preview column on the right
-    drop = m.add("dropfile", pres=[8, 26, 180, 80], numinlets=1, numoutlets=2,
+    # drop target: the middle band of the waveform. Preview + Stop (top left) and Remove (bottom
+    # right) sit in the strips above/below it, so no button overlaps the drop target.
+    drop = m.add("dropfile", pres=[8, 44, 236, 46], numinlets=1, numoutlets=2,
                  outlettype=["", ""], border=0)
     polybuf = m.obj("polybuffer~ %s" % POOL, 1, 2)
     m.obj("buffer~ ---mkempty 10", 1, 2, ["float", "bang"])   # blank waveform for empty zones
@@ -672,7 +674,7 @@ def build_main():
         m.wire(mm, 0, loader)
         return b
 
-    lf = m.add("live.text", pres=[8, 132, 64, 16], numinlets=1, numoutlets=2,
+    lf = m.add("live.text", pres=[8, 132, 84, 16], numinlets=1, numoutlets=2,
                outlettype=["", ""], parameter_enable=0, mode=0, text="Load folder")
     lf_r = m.obj("route bang 1", 1, 3)
     lf_dlg = m.obj("opendialog fold", 2, 2, ["", "bang"])
@@ -682,9 +684,11 @@ def build_main():
     m.wire(lf_r, 1, lf_dlg)
     m.wire(lf_dlg, 0, lf_p)
     m.wire(lf_p, 0, loader)
-    button("Add file", [76, 132, 48, 16], "addfile")
-    button("Remove", [128, 132, 52, 16], "removesel")    # only the selected sound
-    button("Clear all", [184, 132, 60, 16], "clear")
+    button("Add file", [96, 132, 70, 16], "addfile")
+    button("Clear all", [170, 132, 74, 16], "clear")
+    # inside the waveform box: Stop next to Preview (top left), Remove (bottom right)
+    button("Stop", [64, 28, 34, 15], "pvstop")
+    button("Remove", [190, 90, 52, 15], "removesel")    # only the selected sound
 
     menu = m.add("umenu", pres=[8, 110, 236, 18], numinlets=1, numoutlets=3,
                  outlettype=["int", "", ""], items=["(no samples - drop a folder)"])
@@ -717,11 +721,11 @@ def build_main():
     m.wire(p_rest, 0, loader)
 
     # ---------- Sound tab: settings for the sound selected in the list ----------
-    S.append(m.comment("No sound selected", pres=[256, 26, 300, 16], fontsize=11.0, fontface=1))
+    S.append(m.comment("No sound selected", pres=[256, 26, 280, 16], fontsize=11.0, fontface=1))
     snd_name = S[-1]
-    S.append(m.comment("Settings for the sound selected in the list on the left, on top of "
-                       "the Global settings. Solo: every note plays this sound (click again to leave).",
-                       pres=[256, 44, 300, 28], fontsize=9.0, linecount=2))
+    S.append(m.comment("Settings for the sound selected in the list, on top of the Global "
+                       "settings. Solo: every note plays this sound (click again to leave).",
+                       pres=[256, 44, 280, 28], fontsize=9.0, linecount=2))
 
     def snd_dial(longname, short, pres, mmin, mmax, unit, ptype):
         return m.add("live.dial", pres=pres, numinlets=1, numoutlets=2,
@@ -732,8 +736,8 @@ def build_main():
                          invisible=2, initial_enable=0))   # hidden: values live in js
     d_svol = snd_dial("Sound Volume", "Volume", [256, 78, 44, 48], -36.0, 12.0, 4, 0)
     d_strn = snd_dial("Sound Transpose", "Transpose", [304, 78, 44, 48], -24.0, 24.0, 7, 1)
-    # Preview sits on the waveform's top-right corner (added after the drop target, so on top)
-    t_prev = m.add("live.text", pres=[191, 28, 51, 15], numinlets=1, numoutlets=2,
+    # Preview sits on the waveform's top-left corner (Stop is next to it)
+    t_prev = m.add("live.text", pres=[11, 28, 50, 15], numinlets=1, numoutlets=2,
                    outlettype=["", ""], parameter_enable=0, mode=0, text="Preview")
     t_solo = m.add("live.text", pres=[360, 82, 60, 16], numinlets=1, numoutlets=2,
                    outlettype=["", ""], parameter_enable=1, mode=1, text="Solo", texton="Solo",
@@ -765,7 +769,7 @@ def build_main():
     m.wire(d_strn, 0, p_strn)
     m.wire(p_svol, 0, loader)
     m.wire(p_strn, 0, loader)
-    ui_route = m.obj("route name vol trn label tp solo preview solobtn", 1, 9)
+    ui_route = m.obj("route name vol trn label tp solo preview solobtn view", 1, 10)
     m.wire(loader, 5, ui_route)
     m.wire(ui_route, 0, snd_name)
     m.wire(ui_route, 1, d_svol)
@@ -786,31 +790,30 @@ def build_main():
                  saved_attribute_attributes=live_param("Crossfade", 0, 0.0, 12.0, 3.0, 7))
     Z.extend([z_on, d_xf])
     Z.append(m.comment("ZONES", pres=[256, 46, 80, 14], fontsize=9.0, fontface=1))
-    Z.append(m.comment("Low up to B1, Mid C2-B3, High from C4. Near a border, notes can "
-                       "also pick from the neighbouring zone: 50/50 at the border, fading "
-                       "to 0 at the Crossfade distance. Low plays an octave up, High an octave down.",
-                       pres=[396, 22, 262, 56], fontsize=9.0, linecount=4))
+    Z.append(m.comment("Low up to B1, Mid C2-B3, High from C4. Near a border, notes can also "
+                       "pick from the neighbouring zone (Crossfade). Low plays +12 st, High -12 st.",
+                       pres=[256, 74, 280, 30], fontsize=9.0, linecount=3))
     p_zon = m.obj("prepend zones", 1, 1)
     p_xf = m.obj("prepend xfade", 1, 1)
     m.wire(z_on, 0, p_zon)
     m.wire(d_xf, 0, p_xf)
     m.wire(p_zon, 0, loader)
     m.wire(p_xf, 0, loader)
-    # keyboard picture: C0 (24) .. C6 (96) across 400 px, borders at 47.5 / 71.5
-    kb = lambda pitch: 256 + (pitch - 24) * 400.0 / 72
+    # keyboard picture: C0 (24) .. C6 (96) across 280 px, borders at 47.5 / 71.5
+    kb = lambda pitch: 256 + (pitch - 24) * 280.0 / 72
     zcol = [[0.85, 0.45, 0.25, 1.0], [0.35, 0.65, 0.45, 1.0], [0.35, 0.55, 0.85, 1.0]]
     edges = [24, 47.5, 71.5, 96]
     for i, label in enumerate(["LOW", "MID", "HIGH"]):
         x0, x1 = kb(edges[i]), kb(edges[i + 1])
-        Z.append(m.add("panel", pres=[x0, 100, x1 - x0, 26], numinlets=1, numoutlets=0,
+        Z.append(m.add("panel", pres=[x0, 110, x1 - x0, 26], numinlets=1, numoutlets=0,
                        bgcolor=zcol[i], mode=0, rounded=0))
-        Z.append(m.comment(label, pres=[x0 + 4, 105, 60, 16], fontsize=9.0, fontface=1))
+        Z.append(m.comment(label, pres=[x0 + 4, 115, 60, 16], fontsize=9.0, fontface=1))
     for i, nm in enumerate(["zxf1", "zxf2"]):
         x = kb(edges[i + 1])
-        Z.append(m.add("panel", pres=[x - 8, 96, 16, 34], numinlets=1, numoutlets=0,
+        Z.append(m.add("panel", pres=[x - 8, 106, 16, 34], numinlets=1, numoutlets=0,
                        bgcolor=[1.0, 1.0, 1.0, 0.35], mode=0, rounded=0, varname=nm))
     for pitch, lbl in ((24, "C0"), (48, "C2"), (72, "C4"), (96, "C6")):
-        Z.append(m.comment(lbl, pres=[kb(pitch) - 8, 132, 30, 14], fontsize=8.0))
+        Z.append(m.comment(lbl, pres=[kb(pitch) - 8, 142, 16, 14], fontsize=8.0))
 
     # zone selector under the sound list (shown only when Zones is on; js shows/hides it)
     zsel = m.add("live.tab", pres=[8, 150, 236, 16], numinlets=1, numoutlets=3,
@@ -830,18 +833,37 @@ def build_main():
                 saved_attribute_attributes=live_param("Tab", 2, 0.0, 2.0, 0.0, 9,
                                                       enum=["Global", "Sound", "Zones"],
                                                       invisible=1))
+    # Advanced toggle (Global tab, under the dials). Hidden parameter: not saved, so it always
+    # starts closed when the device loads.
+    t_adv = m.add("live.text", pres=[256, 90, 76, 15], numinlets=1, numoutlets=2,
+                  outlettype=["", ""], parameter_enable=1, varname="AdvBtn", mode=1,
+                  text="+ Advanced", texton="- Advanced",
+                  saved_attribute_attributes=live_param("Advanced", 2, 0.0, 1.0, 0.0, 9,
+                                                        enum=["off", "on"], invisible=2,
+                                                        initial_enable=0))
+    G.append(t_adv)
+    p_adv = m.obj("prepend advanced", 1, 1)
+    m.wire(t_adv, 0, p_adv)
+    m.wire(p_adv, 0, loader)
+    p_tab = m.obj("prepend tab", 1, 1)
+    m.wire(tab, 0, p_tab)
+    m.wire(p_tab, 0, loader)
+
     groups = [[m.name(o, "%s_%s" % (g, o.replace("-", ""))) for o in objs]
-              for g, objs in (("g", G), ("s", S), ("z", Z))]
-    tab_sel = m.obj("sel 0 1 2", 4, 4, ["bang", "bang", "bang", ""])
+              for g, objs in (("g", G), ("s", S), ("z", Z), ("a", A))]
+    # js sends "view <tab*2 + advanced>"; show the tab's group, and the Advanced group only on
+    # the Global tab with the toggle on
+    view_sel = m.obj("sel 0 1 2 3 4 5", 2, 7, ["bang"] * 6 + [""])
     tp_this = m.obj("thispatcher", 1, 2, ["", ""])
-    m.wire(tab, 0, tab_sel)
-    for k in range(3):
+    m.wire(ui_route, 8, view_sel)
+    for c in range(6):
+        k, adv = divmod(c, 2)
         cmds = []
         for j, names in enumerate(groups):
-            verb = "show" if j == k else "hide"
-            cmds += ["script %s %s" % (verb, n) for n in names]
+            show = (j == k) if j < 3 else (k == 0 and adv == 1)
+            cmds += ["script %s %s" % ("show" if show else "hide", n) for n in names]
         mm = m.msg(", ".join(cmds))
-        m.wire(tab_sel, k, mm)
+        m.wire(view_sel, c, mm)
         m.wire(mm, 0, tp_this)
     m.wire(ui_route, 4, tp_this)                          # js: crossfade picture, zone selector
 

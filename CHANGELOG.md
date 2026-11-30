@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.9, 2026-11-30
+- New: **Stop** button next to Preview. It releases the preview note right away (it then fades out with the Release setting), so long samples can be cut short.
+- New: **Advanced** toggle on the Global tab. It starts closed every time the device loads. Closed, the Global tab shows only the envelope, Spread and Transpose. Open, a second row appears with **Vel > Vol, Wheel range, Chord window, Seed, Seed Value and Re-roll**. The Advanced toggle itself is not saved with the set.
+- Moved: **Preview** is now at the top left of the waveform and **Remove** at the bottom right. The drop target is the middle band of the waveform, so no button overlaps it.
+- Smaller: the device is 596 px wide (was 720). The Volume fader moved in, the Sound and Zones tabs were tightened, and the keyboard picture on the Zones tab is narrower.
+- The Tab and Advanced state now go through the loader script, which tells the patcher which control groups to show (one number: tab * 2 + advanced).
+
 ## v0.8.1, 2026-11-15
 - The **Clear** button is now called **Clear all**, so it isn't confused with the new Remove button. Behaviour is unchanged (with Zones on it still empties only the zone you're viewing). Buttons re-spaced to fit.
 

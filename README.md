@@ -23,7 +23,7 @@ Built because stacking Simplers in a rack has two problems: swapping samples is 
 1. **Get the repo** onto your Mac (see *Step 1* below).
 2. **Keep the `device` folder together.** `multiKey.amxd`, `multikey.voice.maxpat` and `multikey_loader.js` must stay in the same folder. Never copy the `.amxd` out on its own.
 3. In Live, make a **MIDI track**, then drag `device/multiKey.amxd` from Finder onto it.
-4. **Drag a folder of one-shots** onto the waveform area (top left of the device).
+4. **Drag a folder of one-shots** onto the middle of the waveform (top left of the device).
 5. **Play MIDI.** Every note now gets a random one-shot.
 
 If something doesn't work, jump to [Troubleshooting](#troubleshooting).
@@ -61,8 +61,9 @@ The first load can take a few seconds. You should see the **multiKey** panel wit
 
 ## Step 3: Load your one-shots
 
-- **Drag a folder** from Finder onto the waveform area. Every audio file in it is loaded and the old pool is replaced. Or drag several loose files to add them.
-- Or use the buttons under the list: **Load folder** (pick a folder), **Add file** (add one sample), **Remove** (remove only the sound selected in the dropdown), **Clear all** (empty the whole list, or the whole zone when Zones are on).
+- **Drag a folder** from Finder onto the middle of the waveform. Every audio file in it is loaded and the old pool is replaced. Or drag several loose files to add them.
+- Or use the buttons under the list: **Load folder** (pick a folder), **Add file** (add one sample), **Clear all** (empty the whole list, or the whole zone when Zones are on).
+- To drop just one sound, select it in the dropdown and press **Remove** (bottom right of the waveform).
 - Use the dropdown to look at any sound. Its waveform shows above it.
 
 **How samples are interpreted:** every one-shot is assumed to be recorded in **C**. **C3 (MIDI 60)** plays it at its original pitch and other notes transpose it. If your pack isn't in C, use the **Transpose** knob on the Global tab, or the per-sound Transpose on the Sound tab.
@@ -79,16 +80,18 @@ Tip: 8 to 30 sounds from one family (for example plucks, or pads) is the sweet s
 
 | Where | Control | What it does |
 |---|---|---|
-| Left | Waveform / dropdown | Drop target and the selected sound's waveform. |
-| Left | **Preview** (top right of the waveform) | Plays the selected sound once at its original pitch. |
-| Left | Load folder, Add file, **Remove**, **Clear all** | Manage the pool. Remove drops only the selected sound; Clear all empties everything. |
+| Left | Waveform / dropdown | The selected sound's waveform. Drop files or a folder on its middle. |
+| Left | **Preview** and **Stop** (top left of the waveform) | Preview plays the selected sound once at its original pitch. Stop cuts it off right away (it fades out with the Release setting). |
+| Left | **Remove** (bottom right of the waveform) | Removes only the selected sound from the pool. |
+| Left | Load folder, Add file, **Clear all** | Manage the pool. Clear all empties everything (or the whole zone with Zones on). |
 | **Global** tab | Attack, Decay, Sustain, Release | Envelope for every sound. |
 | **Global** tab | **Spread** | Random stereo position per note. 0% = all centred, 100% = anywhere from hard left to hard right. |
 | **Global** tab | Transpose | Shifts everything (use it when your pack isn't in C). |
-| **Global** tab | Vel > Vol | How much velocity changes loudness. |
-| **Global** tab | Chord window | Notes that arrive within this time (default 30 ms) are dealt different sounds, like cards from a shuffled deck. |
-| **Global** tab | **Seed** + Seed Value + **Re-roll** | With Seed on and Live playing, a clip gets the same picks on every playback and bounce. *Re-roll* gives a new set. |
-| **Global** tab | Wheel range | Pitch wheel range for a normal keyboard. |
+| **Global** tab | **+ Advanced** | Opens a second row with the less-used controls below. It is closed whenever the device loads. |
+| Advanced | Vel > Vol | How much velocity changes loudness. |
+| Advanced | Chord window | Notes that arrive within this time (default 30 ms) are dealt different sounds, like cards from a shuffled deck. |
+| Advanced | **Seed** + Seed Value + **Re-roll** | With Seed on and Live playing, a clip gets the same picks on every playback and bounce. *Re-roll* gives a new set. |
+| Advanced | Wheel range | Pitch wheel range for a normal keyboard. |
 | **Sound** tab | Volume, Transpose | For the selected sound only, on top of the Global settings. |
 | **Sound** tab | **Solo** | Every note plays the selected sound, so you can audition it on the keys. Turns blue when on. |
 | **Zones** tab | **Zones On/Off** | Splits the keyboard into three pools: **Low** up to B1, **Mid** C2 to B3, **High** from C4. |
@@ -106,7 +109,7 @@ Zones notes: **Low plays +12 semitones and High plays -12**, because bass sounds
 | Problem | Try this |
 |---|---|
 | The device loads but is empty, greyed out, or you see "Max file not found" style errors | `multikey.voice.maxpat` or `multikey_loader.js` isn't next to `multiKey.amxd`. Load the device straight from the repo's `device/` folder, or add that folder via *Places > Add Folder*. |
-| Dropping a folder or files does nothing | Drop onto the **waveform area** (top left), not the dropdown or buttons. If it still fails, use **Load folder**. If you got the repo as a ZIP, run the `xattr` command from Step 1. |
+| Dropping a folder or files does nothing | Drop onto the **middle of the waveform** (top left), not onto the buttons in its top and bottom edge, the dropdown or the buttons below. If it still fails, use **Load folder**. If you got the repo as a ZIP, run the `xattr` command from Step 1. |
 | No sound | Check that the track has MIDI input and is armed or monitoring. Check that sounds are loaded (the sample count shows next to the waveform). Is **Solo** on? Is the Volume knob low? |
 | Notes are the wrong pitch | Your samples probably aren't in C. Use the global or per-sound Transpose. |
 | Everything is quiet, or distorts on big chords | Lower the device Volume. Defaults leave about 10 dB of headroom, but dense chords of loud samples can still add up. |
@@ -126,7 +129,7 @@ Then **close Live and reopen it**, and drag the device in again (or reload your 
 
 Please send:
 1. **What you did** (for example "dragged 20 wav files onto the waveform while a clip was playing").
-2. **Version**: the small label next to the *multiKey* title in the device (currently `v0.8.1`).
+2. **Version**: the small label next to the *multiKey* title in the device (currently `v0.9`).
 3. **Live version** and Mac model (Apple Silicon or Intel).
 4. If Live crashed, the newest file from `~/Library/Logs/DiagnosticReports` (look for "Live" in the name), and `Log.txt` from `~/Library/Preferences/Ableton/Live 12.x.x/`.
 5. If the device printed something: click the **Edit** button in the device's title bar (opens Max), then *Window > Max Console*, and copy any lines starting with `multiKey:`.
@@ -139,11 +142,11 @@ Please send:
 
 ## Status
 
-**v0.8.1, early prototype.** Loading, drag and drop, zones, MPE, Preview and Solo are confirmed working in Live 12. The crash-safe loading in v0.7 and restoring samples on reopen are still being tested. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+**v0.9, early prototype.** Loading, drag and drop, zones, MPE, Preview and Solo are confirmed working in Live 12. The crash-safe loading in v0.7 and restoring samples on reopen are still being tested. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## What it does
 
-- **Layout:** the sample list and a waveform of the selected sound on the left; on the right a **Global** tab (affects every sound), a **Sound** tab (Volume / Transpose, Solo for the selected sound) and a **Zones** tab.
+- **Layout:** the sample list and a waveform of the selected sound on the left; on the right a **Global** tab (affects every sound; the less-used controls sit behind an **Advanced** toggle), a **Sound** tab (Volume / Transpose, Solo for the selected sound) and a **Zones** tab.
 - **Zones** (optional): separate sound pools for Low / Mid / High key ranges (Low +12 st, High -12 st), with a crossfade so neighbouring zones blend near the borders.
 - **Sample pool:** drop a folder or files on the waveform, or use *Load folder* / *Add file*. The sample list is saved with your Live set.
 - **Chromatic playback:** every sample is assumed to be a **C**. C3 (MIDI 60) plays it at its original pitch, and other notes transpose it.
@@ -153,7 +156,7 @@ Please send:
 - **Spread:** a random stereo position per note.
 - **Pitch bend + MPE:** normal pitch wheel, and per-note bends with MPE (48 st, the MPE standard).
 - **Global envelope:** attack, decay, sustain and release, plus *Vel > Vol* and a volume fader. 32 voices.
-- **Preview and Solo** for auditioning the selected sound.
+- **Preview (with Stop) and Solo** for auditioning the selected sound.
 
 ## Repo layout
 

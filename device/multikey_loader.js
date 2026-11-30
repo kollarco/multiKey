@@ -28,6 +28,8 @@
 //   zone <0|1|2>                    zone shown in the list and targeted by loading
 //   xfade <semitones>               zone crossfade width
 //   preview                         play the selected sound once, at its original pitch
+//   pvstop                          stop the preview now (the note is released)
+//   tab <0|1|2> / advanced <0|1>    which tab is shown / Advanced section open
 //   solo <0|1>                      every note plays the selected sound
 //   restore <data..>                saved state from [pattr]
 //   init                            re-send everything (on device load)
@@ -40,6 +42,7 @@
 //   4: waveform~                    set <buffer name>   (blank buffer when nothing is selected)
 //   5: UI                           name|vol|trn|label set ... / tp <thispatcher message>
 //                                   solo <buffer index or 0> / solobtn set <0|1> / preview midinote ...
+//                                   view <tab*2 + advanced> (which control groups are shown)
 //   6: zone ranges                  c0 c1 c2 total key0 key1 key2 keyAll
 //   7: zone table coll              clear / <pitch> <zone> <neighbour> <probability>
 //   8: slot map coll                clear / <zone*1000 + i> <buffer index>
@@ -69,8 +72,8 @@ var BORDER2 = 71.5;               // between B3 (71) and C4 (72)
 var AUDIO_RE = /\.(wav|wave|aif|aiff|flac|mp3|m4a|ogg|caf)$/i;
 var DROP_BATCH_MS = 150;          // collect every file of one drag before loading
 
-// keyboard picture on the Zones tab: C0 (24) .. C6 (96) across 400 px
-var KB_X = 256, KB_W = 400, KB_LO = 24, KB_HI = 96, XF_Y = 96, XF_H = 34;
+// keyboard picture on the Zones tab: C0 (24) .. C6 (96) across 280 px
+var KB_X = 256, KB_W = 280, KB_LO = 24, KB_HI = 96, XF_Y = 106, XF_H = 34;
 
 var pb = null;
 var dropType = "";
@@ -85,6 +88,8 @@ var currentZone = 1;
 var xfadeSt = 0;
 var soloOn = false;
 var previewTask = null;
+var tabIdx = 0;                   // 0 Global, 1 Sound, 2 Zones
+var advOn = false;                // Advanced section open (Global tab)
 var PREVIEW_PITCH = 0;            // C-2: lowest MIDI note, practically never played
 
 function pool() {
@@ -533,6 +538,30 @@ function stopPreview() {
     outlet(5, "preview", "midinote", PREVIEW_PITCH, 0, 0, 0, 0, 0, 0);
 }
 
+// Stop button: release the preview note right away (it then fades out with the Release
+// setting) and forget the scheduled automatic stop.
+function pvstop() {
+    if (previewTask !== null) {
+        previewTask.cancel();
+    }
+    stopPreview();
+}
+
+// Tab + Advanced toggle -> one number for the patcher, which shows/hides the control groups.
+function sendView() {
+    outlet(5, "view", tabIdx * 2 + (advOn ? 1 : 0));
+}
+
+function tab(v) {
+    tabIdx = clamp(Math.floor(v), 0, 2);
+    sendView();
+}
+
+function advanced(v) {
+    advOn = !!v;
+    sendView();
+}
+
 function preview() {
     if (!sel) {
         post("multiKey: preview - no sound selected\n");
@@ -644,6 +673,7 @@ function restore() {
 
 function init() {
     refresh(false);
+    sendView();
     ready = true;
 }
 

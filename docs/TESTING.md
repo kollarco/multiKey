@@ -1,5 +1,19 @@
 # Testing multiKey
 
+## v0.9 checks (Stop, Advanced, new layout)
+- [ ] Device is narrower; nothing is cut off on the Global, Sound and Zones tabs; the Volume fader is fully visible
+- [ ] Global tab on load: only the envelope, Spread, Transpose and the **+ Advanced** button. Chord window, Seed, Re-roll, Vel > Vol and Wheel range are hidden
+- [ ] Click **+ Advanced**: the second row appears and the button reads "- Advanced". Click again: it hides
+- [ ] Open Advanced, switch to Sound and Zones and back: the row only shows on the Global tab, and is still open when you return
+- [ ] Open Advanced, save the set, reopen: Advanced is closed again, but Vel > Vol, Wheel range, Chord window and Seed keep their values
+- [ ] The Advanced controls still work (Re-roll gives new numbers, Seed on repeats the same picks, Chord window 0 vs 30 ms, Vel > Vol 0% = all notes same loudness)
+- [ ] **Preview** is at the top left of the waveform; **Stop** is next to it. Preview a long sound, press Stop: it fades out with the Release time
+- [ ] Preview a short sound and let it finish: nothing hangs; preview twice quickly: no stuck note
+- [ ] **Remove** is at the bottom right of the waveform and still removes only the selected sound
+- [ ] Dropping a folder or several files onto the middle of the waveform works. Dropping on the strips with the buttons does nothing (and does not crash)
+- [ ] Zones tab: the keyboard picture, the white crossfade areas and the Low / Mid / High list selector still line up; the text under the Crossfade dial is readable
+- [ ] Load folder, Add file and Clear all (bottom row) fit and work
+
 ## v0.8 checks (Remove button, Clear all)
 - [ ] Load 5+ sounds, pick one in the dropdown, click **Remove**: only that sound disappears; the next one becomes selected; the count drops by one
 - [ ] Remove the last sound in the list: the previous one becomes selected
