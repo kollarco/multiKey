@@ -343,7 +343,7 @@ function sendLabel() {
     if (zonesOn) {
         outlet(5, "label", "set", solo + "L " + c[0] + " / M " + c[1] + " / H " + c[2]);
     } else if (sounds.length === 0) {
-        outlet(5, "label", "set", "drop a folder on the waveform");
+        outlet(5, "label", "set", "drop a folder or single oneshot");
     } else {
         outlet(5, "label", "set", solo + sounds.length + " samples");
     }

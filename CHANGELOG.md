@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.1, 2026-11-30
+- The text above the sample list now reads "drop a folder or single oneshot".
+- **Volume is now a rotary knob** (like the Volume knob on Wavetable) at the right edge of the device, instead of the vertical fader with a level meter. Same range (-70 to +6 dB, default 0 dB), still saved and automatable; changes are smoothed so turning it doesn't click. There is no level meter any more.
+
 ## v0.9, 2026-11-30
 - New: **Stop** button next to Preview. It releases the preview note right away (it then fades out with the Release setting), so long samples can be cut short.
 - New: **Advanced** toggle on the Global tab. It starts closed every time the device loads. Closed, the Global tab shows only the envelope, Spread and Transpose. Open, a second row appears with **Vel > Vol, Wheel range, Chord window, Seed, Seed Value and Re-roll**. The Advanced toggle itself is not saved with the set.

@@ -56,6 +56,7 @@ Live 12.4's Live API can load samples into Simpler (`SimplerDevice.replace_sampl
 - Stop button for Preview (note-off now); Advanced toggle on the Global tab (Vel > Vol, Wheel range, Chord window, Seed, Seed Value, Re-roll), closed on every load (hidden parameter, not stored)
 - Preview + Stop top left and Remove bottom right of the waveform box; the drop target is the middle band so buttons never overlap it
 - Device width 720 → 596 px (Volume fader moved in; Sound/Zones tabs tightened)
+- v0.9.1: Volume is a rotary live.dial (like Wavetable's) → dB→gain expr → smoothed line~ → *~, replacing live.gain~ (no meter); label text "drop a folder or single oneshot"
 
 ### Next candidates
 - MPE slide (CC74) and pressure → e.g. filter / volume per note

@@ -110,7 +110,7 @@ Zones notes: **Low plays +12 semitones and High plays -12**, because bass sounds
 |---|---|
 | The device loads but is empty, greyed out, or you see "Max file not found" style errors | `multikey.voice.maxpat` or `multikey_loader.js` isn't next to `multiKey.amxd`. Load the device straight from the repo's `device/` folder, or add that folder via *Places > Add Folder*. |
 | Dropping a folder or files does nothing | Drop onto the **middle of the waveform** (top left), not onto the buttons in its top and bottom edge, the dropdown or the buttons below. If it still fails, use **Load folder**. If you got the repo as a ZIP, run the `xattr` command from Step 1. |
-| No sound | Check that the track has MIDI input and is armed or monitoring. Check that sounds are loaded (the sample count shows next to the waveform). Is **Solo** on? Is the Volume knob low? |
+| No sound | Check that the track has MIDI input and is armed or monitoring. Check that sounds are loaded (the sample count shows next to the waveform). Is **Solo** on? Is the Volume knob (right edge) turned down? |
 | Notes are the wrong pitch | Your samples probably aren't in C. Use the global or per-sound Transpose. |
 | Everything is quiet, or distorts on big chords | Lower the device Volume. Defaults leave about 10 dB of headroom, but dense chords of loud samples can still add up. |
 | Per-note MPE bends don't arrive | Make sure the track receives MPE data (MPE controller, or a clip with Note Expression pitch curves). Report it if it still fails. |
@@ -129,7 +129,7 @@ Then **close Live and reopen it**, and drag the device in again (or reload your 
 
 Please send:
 1. **What you did** (for example "dragged 20 wav files onto the waveform while a clip was playing").
-2. **Version**: the small label next to the *multiKey* title in the device (currently `v0.9`).
+2. **Version**: the small label next to the *multiKey* title in the device (currently `v0.9.1`).
 3. **Live version** and Mac model (Apple Silicon or Intel).
 4. If Live crashed, the newest file from `~/Library/Logs/DiagnosticReports` (look for "Live" in the name), and `Log.txt` from `~/Library/Preferences/Ableton/Live 12.x.x/`.
 5. If the device printed something: click the **Edit** button in the device's title bar (opens Max), then *Window > Max Console*, and copy any lines starting with `multiKey:`.
@@ -142,7 +142,7 @@ Please send:
 
 ## Status
 
-**v0.9, early prototype.** Loading, drag and drop, zones, MPE, Preview and Solo are confirmed working in Live 12. The crash-safe loading in v0.7 and restoring samples on reopen are still being tested. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+**v0.9.1, early prototype.** Loading, drag and drop, zones, MPE, Preview and Solo are confirmed working in Live 12. The crash-safe loading in v0.7 and restoring samples on reopen are still being tested. See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## What it does
 
@@ -155,7 +155,7 @@ Please send:
 - **Seed:** picks are derived from the song position plus the seed value, so a clip plays the same on every playback and bounce. *Re-roll* gives a new set of picks.
 - **Spread:** a random stereo position per note.
 - **Pitch bend + MPE:** normal pitch wheel, and per-note bends with MPE (48 st, the MPE standard).
-- **Global envelope:** attack, decay, sustain and release, plus *Vel > Vol* and a volume fader. 32 voices.
+- **Global envelope:** attack, decay, sustain and release, plus *Vel > Vol* and a volume knob. 32 voices.
 - **Preview (with Stop) and Solo** for auditioning the selected sound.
 
 ## Repo layout

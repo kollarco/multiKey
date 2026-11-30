@@ -1,5 +1,12 @@
 # Testing multiKey
 
+## v0.9.1 checks (Volume knob, new text)
+- [ ] The text above the sample list reads "drop a folder or single oneshot" on one line, right-aligned, without overlapping the version label
+- [ ] The Volume knob sits at the right edge of the device on every tab and is fully visible
+- [ ] Turning it changes the level smoothly (no clicks, no zipper noise); fully down = silence; default is 0 dB
+- [ ] Double-clicking resets it to 0 dB (Live default); it can be automated and stays put after save and reopen
+- [ ] Playing a loud chord at 0 dB still has headroom, as with the old fader (the -10 dB trim is unchanged)
+
 ## v0.9 checks (Stop, Advanced, new layout)
 - [ ] Device is narrower; nothing is cut off on the Global, Sound and Zones tabs; the Volume fader is fully visible
 - [ ] Global tab on load: only the envelope, Spread, Transpose and the **+ Advanced** button. Chord window, Seed, Re-roll, Vel > Vol and Wheel range are hidden

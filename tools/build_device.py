@@ -301,7 +301,7 @@ def build_main():
     Z = []   # boxes shown on the Zones tab
     A = []   # Advanced controls: Global tab, and only while the Advanced toggle is on
     m.comment("multiKey", pres=[8, 4, 80, 22], fontsize=16.0, fontface=1)
-    m.comment("v0.9", pres=[84, 9, 34, 16], fontsize=9.0)
+    m.comment("v0.9.1", pres=[84, 9, 34, 16], fontsize=9.0)
     G.append(m.comment("ENVELOPE", pres=[256, 24, 120, 14], fontsize=9.0, fontface=1))
     G.append(m.comment("PLAY", pres=[444, 24, 80, 14], fontsize=9.0, fontface=1))
 
@@ -518,19 +518,30 @@ def build_main():
     m.wire(obs, 0, g_play)
 
     # ---------- output ----------
-    gain = m.add("live.gain~", pres=[544, 6, 44, 156], numinlets=2, numoutlets=5,
-                 outlettype=["signal", "signal", "", "float", "list"],
-                 parameter_enable=1, varname="Volume", orientation=1,
-                 saved_attribute_attributes=live_param("Volume", 0, -70.0, 6.0, 0.0, 4))
+    # Volume: a rotary knob (like Wavetable's) instead of the old live.gain~ fader.
+    # dB -> linear gain (-70 dB and below = silent), smoothed with line~ so turning it doesn't click.
+    d_vol = m.add("live.dial", pres=[540, 30, 52, 64], numinlets=1, numoutlets=2,
+                  outlettype=["", "float"], parameter_enable=1, varname="Volume",
+                  saved_attribute_attributes=live_param("Volume", 0, -70.0, 6.0, 0.0, 4))
+    vol_amp = m.obj(r"expr if($f1<=-69.9\, 0.\, pow(10.\, $f1/20.))", 1, 1, ["float"])
+    vol_pak = m.obj("pak 0. 20", 2, 1)
+    vol_line = m.obj("line~ 1.", 2, 2, ["signal", "bang"])
+    vol_l = m.obj("*~", 2, 1, ["signal"])
+    vol_r = m.obj("*~", 2, 1, ["signal"])
+    m.wire(d_vol, 0, vol_amp)
+    m.wire(vol_amp, 0, vol_pak)
+    m.wire(vol_pak, 0, vol_line)
+    m.wire(vol_line, 0, vol_l, 1)
+    m.wire(vol_line, 0, vol_r, 1)
     trim_l = m.obj("*~ 0.316", 2, 1, ["signal"])          # -10 dB headroom
     trim_r = m.obj("*~ 0.316", 2, 1, ["signal"])
     m.wire(poly, 0, trim_l)
     m.wire(poly, 1, trim_r)
-    m.wire(trim_l, 0, gain, 0)
-    m.wire(trim_r, 0, gain, 1)
+    m.wire(trim_l, 0, vol_l, 0)
+    m.wire(trim_r, 0, vol_r, 0)
     plugout = m.obj("plugout~", 2, 2, ["signal", "signal"])
-    m.wire(gain, 0, plugout, 0)
-    m.wire(gain, 1, plugout, 1)
+    m.wire(vol_l, 0, plugout, 0)
+    m.wire(vol_r, 0, plugout, 1)
 
     # ---------- parameters ----------
     params = m.obj("s %s-params" % POOL, 1, 0)
@@ -697,8 +708,8 @@ def build_main():
     m.wire(menu, 0, p_sel)
     m.wire(p_sel, 0, loader)
 
-    countlbl = m.comment("drop a folder on the waveform", pres=[118, 9, 126, 14],
-                         fontsize=9.0, textjustification=2)
+    countlbl = m.comment("drop a folder or single oneshot", pres=[104, 9, 140, 14],
+                         fontsize=8.0, textjustification=2)
     rcount = m.obj("route count", 1, 2)
     m.wire(loader, 0, rcount)
     tcount = m.obj("t i i i", 1, 3, ["int", "int", "int"])
@@ -868,7 +879,7 @@ def build_main():
     m.wire(ui_route, 4, tp_this)                          # js: crossfade picture, zone selector
 
     # ---------- init on device load (right to left) ----------
-    init_targets = [tab, z_on, zsel, d_xf, "init", d_att, d_dec, d_sus, d_rel, d_vel, d_trn, d_spr, n_pbr,
+    init_targets = [tab, z_on, zsel, d_xf, "init", d_vol, d_att, d_dec, d_sus, d_rel, d_vel, d_trn, d_spr, n_pbr,
                     "path", "prop"]
     n = len(init_targets)
     tinit = m.obj("t " + " ".join(["b"] * n), 1, n, ["bang"] * n)
